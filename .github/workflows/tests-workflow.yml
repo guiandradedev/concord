@@ -33,17 +33,45 @@ jobs:
               run: npm run test:unit
 
     backend-test:
-        name: Backend Test
+        name: Backend Tests
         runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: ./webserver
+
+        services:
+            mysql:
+                image: mysql:8.0
+                env:
+                    MYSQL_ROOT_PASSWORD: example
+                    MYSQL_DATABASE: mydb
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pexample --silent"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=20
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            # Adicionar steps
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                distribution: temurin
+                java-version: "21"
+                cache: maven
+                cache-dependency-path: webserver/pom.xml
 
-            - name: Running unit tests
-              run: echo "Running tests..."
+            - name: Running backend tests
+              env:
+                DATABASE_URL: jdbc:mysql://127.0.0.1:3306/mydb
+                DATABASE_USERNAME: root
+                DATABASE_PASSWORD: example
+                KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+              run: ./mvnw test --batch-mode
     
     e2e-test:
         name: Authentication E2E Tests
