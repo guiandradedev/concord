@@ -9,7 +9,7 @@ permissions:
 
 jobs:
     gateway-test:
-        name: Realtime Gateway Test
+        name: Realtime Gateway Unit Tests
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -19,11 +19,18 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@v4
 
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 24
+                cache: npm
+                cache-dependency-path: realtime-gateway/package-lock.json
+
             - name: Installing dependencies
-              run: npm install
+              run: npm ci
 
             - name: Running unit tests
-              run: npm test
+              run: npm run test:unit
 
     backend-test:
         name: Backend Test
@@ -52,14 +59,25 @@ jobs:
               run: echo "Running tests..."
 
     integration-test:
-        name: Integration Test
+        name: Realtime Gateway Integration Tests
         runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: ./realtime-gateway
 
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            # Adicionar steps
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                node-version: 24
+                cache: npm
+                cache-dependency-path: realtime-gateway/package-lock.json
 
-            - name: Running tests
-              run: echo "Running tests..."
+            - name: Installing dependencies
+              run: npm ci
+
+            - name: Running integration tests
+              run: npm run test:integration
