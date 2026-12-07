@@ -6,7 +6,7 @@ spec:                                        # Especificação do objeto
   selector:                                  # Identifica quais pods pertencem a este deployment
     matchLabels:                             #
       app: frontend                          #
-  replicas: 1                                # Quantidade de réplicas do frontend
+  replicas: 3                                # Quantidade de réplicas do frontend
   template:                                  # Modelo do pod a ser criado
     metadata:                                #
       labels:                                # Qualquer pod criado terá a label app=frontend
