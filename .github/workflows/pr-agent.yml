@@ -28,7 +28,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           config.model: ${{ vars.PR_AGENT_MODEL || 'ollama/qwen:4b' }}
           config.fallback_models: '[]'
-          config.custom_model_max_tokens: "32768"
+          config.ai_timeout: "600"
+          config.custom_model_max_tokens: "16384"
+          config.patch_extra_lines_before: "1"
+          config.patch_extra_lines_after: "1"
+          config.ignore_glob: '["*.lock", "*.svg", "*.snap", "dist/**"]'
           OLLAMA.API_BASE: ${{ vars.OLLAMA_API_BASE || 'http://172.17.0.1:11434' }}
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
