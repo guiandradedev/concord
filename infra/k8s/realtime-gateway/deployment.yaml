@@ -6,7 +6,7 @@ spec:                                                # Especificação do objeto
   selector:                                          # Identifica quais pods pertencem a este deployment
     matchLabels:                                     #
       app: realtime-gateway                          #
-  replicas: 1                                        # Deve permanecer em 1 (sessões de usuários ficam em memória)
+  replicas: 2                                        # Múltiplas réplicas com fan-out via groupId único por pod
   template:                                          # Modelo do pod a ser criado
     metadata:                                        #
       labels:                                        # Qualquer pod criado terá a label app=realtime-gateway
@@ -30,10 +30,16 @@ spec:                                                # Especificação do objeto
         - containerPort: 3000                        # Porta padrão do Express + Socket.IO
           name: http                                 #
         env:                                         # Variáveis de ambiente do gateway
+        - name: POD_NAME                             # Nome único do pod para fan-out no Kafka
+          valueFrom:                                 #
+            fieldRef:                                #
+              fieldPath: metadata.name               #
         - name: PORT                                 # Porta de escuta do servidor HTTP/WebSocket
           value: "3000"                              #
-        - name: KAFKA_CLIENT_ID                      # Identificador do cliente no cluster Kafka
-          value: "realtime-gateway-client"           #
+        - name: KAFKA_CLIENT_ID                      # Identificador único do cliente no cluster Kafka
+          value: "realtime-gateway-$(POD_NAME)"      #
+        - name: KAFKA_GROUP_ID                       # Consumer group exclusivo por pod (fan-out)
+          value: "realtime-gateway-$(POD_NAME)"      #
         - name: KAFKA_BROKERS                        # Endereço do Service interno do Kafka no namespace concord
           value: "kafka:9092"                        #
         resources:                                   # Limites adequados para o cluster Minikube (2800 MB)

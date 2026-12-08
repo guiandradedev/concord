@@ -16,11 +16,12 @@ export class MessageConsumer extends Consumer {
     }
 
     consume(): void {
-        const consumer = this.kafka.consumer({ groupId: "my-group" });
+        const groupId = process.env.KAFKA_GROUP_ID || "my-group";
+        const consumer = this.kafka.consumer({ groupId });
 
         const run = async () => {
             await consumer.connect();
-            await consumer.subscribe({ topic: this.topic, fromBeginning: true });
+            await consumer.subscribe({ topic: this.topic, fromBeginning: false });
 
             await consumer.run({
                 eachMessage: async ({ message }) => {

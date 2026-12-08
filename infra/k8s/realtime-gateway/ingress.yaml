@@ -5,6 +5,9 @@ metadata:                                              #
   annotations:                                         #
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600" # Mantém conexões WebSocket abertas
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600" #
+    nginx.ingress.kubernetes.io/affinity: "cookie"         # Sticky sessions para handshake polling + WebSocket do Socket.IO
+    nginx.ingress.kubernetes.io/session-cookie-name: "concord-socket-affinity" #
+    nginx.ingress.kubernetes.io/session-cookie-hash: "sha1" #
 spec:                                                  #
   ingressClassName: nginx                              # Controlador criado pelo addon ingress do minikube
   rules:                                               #

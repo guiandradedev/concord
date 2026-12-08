@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { MessageConsumer } from "./message.consumer";
 import type { Kafka } from "kafkajs";
 import type { Server } from "socket.io";
@@ -32,14 +32,31 @@ describe("MessageConsumer", () => {
         consumer = new MessageConsumer(kafkaMock, ioMock as Server, users);
     });
 
-    it("se inscreve no tópico", async () => {
+    afterEach(() => {
+        delete process.env.KAFKA_GROUP_ID;
+    });
+
+    it("se inscreve no tópico com groupId padrão e fromBeginning false", async () => {
         consumer.consume();
 
         await new Promise(resolve => setTimeout(resolve, 50));
 
+        expect(kafkaMock.consumer).toHaveBeenCalledWith({ groupId: "my-group" });
         expect(kafkaConsumerMock.subscribe).toHaveBeenCalledWith({
             topic: "my-topic",
-            fromBeginning: true,
+            fromBeginning: false,
+        });
+    });
+
+    it("usa KAFKA_GROUP_ID quando definido", async () => {
+        process.env.KAFKA_GROUP_ID = "realtime-gateway-pod-1";
+
+        consumer.consume();
+
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        expect(kafkaMock.consumer).toHaveBeenCalledWith({
+            groupId: "realtime-gateway-pod-1",
         });
     });
 
